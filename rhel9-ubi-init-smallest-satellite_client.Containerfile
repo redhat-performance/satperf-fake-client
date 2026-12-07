@@ -26,6 +26,10 @@ ARG RHSM_CERT_ALGORITHMS_CURRENT=false
 
 RUN if [ "${RHSM_CERT_ALGORITHMS_CURRENT}" = "true" ]; then subscription-manager config --rhsm.certificate_algorithms=current; fi
 
+ARG CRYPTO_POLICY=
+
+RUN if [ -n "${CRYPTO_POLICY}" ]; then update-crypto-policies --set "${CRYPTO_POLICY}"; fi
+
 ARG SATCLIENT_REPO_BASE=http://mirror.example.com
 ARG SATCLIENT_PATH=Satellite_Client_RHEL9_x86_64
 
