@@ -54,13 +54,14 @@ COPY src/containers.conf.${CONTAINER_RUNTIME} /etc/containers/containers.conf
 
 RUN chmod 644 /etc/containers/containers.conf
 
-# Copy & modify the defaults to provide reference if runtime changes needed.
-# Changes here are required for running with fuse-overlay storage inside container.
-RUN sed \
+# ubi-init 9/10 ships /usr/share/containers/storage.conf, ubi-init 8 ships
+# /etc/containers/storage.conf directly.
+RUN if [ -f /usr/share/containers/storage.conf ]; then SRC=/usr/share/containers/storage.conf; else SRC=/etc/containers/storage.conf; fi && \
+    sed \
   -e 's|^#mount_program|mount_program|g' \
   -e '/additionalimage.*/a "/var/lib/shared",' \
   -e 's|^mountopt[[:space:]]*=.*$|mountopt = "nodev,fsync=0"|g' \
-  /usr/share/containers/storage.conf \
+  "${SRC}" \
   >/etc/containers/storage.conf
 
 # Note VOLUME options must always happen after the chown call above
@@ -81,7 +82,7 @@ ARG ROOT_PUBLIC_KEY
 
 RUN echo 'PermitRootLogin yes' >/etc/ssh/sshd_config.d/01-local.conf && \
   if [[ -n "${ROOT_PUBLIC_KEY}" ]]; then \
-    mkdir -m 700 /root/.ssh && \
+    mkdir -p -m 700 /root/.ssh && \
     install -m 600 /dev/null /root/.ssh/authorized_keys && \
     echo "${ROOT_PUBLIC_KEY}" >>/root/.ssh/authorized_keys; \
   fi && \
