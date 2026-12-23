@@ -14,7 +14,7 @@ RUN if [ -n "${RHEL_REL}" ]; then \
     else \
       echo -e "[rhel-10-for-x86_64-appstream-rpms]\nname=Red Hat Enterprise Linux 10 for x86_64 - AppStream\nbaseurl=${REPO_BASE}/RHEL-10/10.2/AppStream/x86_64/os/\ngpgcheck=0\nenabled=1" >/etc/yum.repos.d/RHEL.repo; \
     fi && \
-    if [ "${DO_UPDATE}" = "true" ]; then dnf update -y; fi && \
+    if [ "${DO_UPDATE}" = "true" ]; then dnf update -y --skip-broken; fi && \
     dnf install -y insights-client subscription-manager yggdrasil && \
     dnf clean all
 

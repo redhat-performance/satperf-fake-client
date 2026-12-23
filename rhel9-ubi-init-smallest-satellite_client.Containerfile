@@ -14,7 +14,7 @@ RUN if [ -n "${RHEL_REL}" ]; then \
     else \
       echo -e "[rhel-9-for-x86_64-appstream-rpms]\nname=Red Hat Enterprise Linux 9 for x86_64 - AppStream\nbaseurl=${REPO_BASE}/RHEL-9/9.8.0/AppStream/x86_64/os/\ngpgcheck=0\nenabled=1" >/etc/yum.repos.d/RHEL.repo; \
     fi && \
-    if [ "${DO_UPDATE}" = "true" ]; then dnf update -y; fi && \
+    if [ "${DO_UPDATE}" = "true" ]; then dnf update -y --skip-broken; fi && \
     dnf install -y insights-client && \
     dnf clean all
 
