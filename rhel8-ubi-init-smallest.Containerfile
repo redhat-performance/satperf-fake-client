@@ -3,12 +3,28 @@ ARG TAG=latest
 
 FROM ${REGISTRY}/ubi8/ubi-init:${TAG}
 
-LABEL org.opencontainers.image.authors="Jan Hutar <jhutar@redhat.com>"
+LABEL org.opencontainers.image.authors="Pablo Mendez Hernandez <pablomh@redhat.com>"
+
+ARG REPO_BASE=http://mirror.example.com
+ARG REPO_PATH=
+ARG RHEL_REL=
+ARG DO_UPDATE=false
+
+RUN if [ -n "${RHEL_REL}" ]; then \
+      RHEL_MAJOR="${RHEL_REL%%.*}"; \
+      echo -e "[rhel-${RHEL_MAJOR}-baseos]\nname=Red Hat Enterprise Linux ${RHEL_MAJOR} for x86_64 - BaseOS\nbaseurl=${REPO_BASE}/${REPO_PATH}/BaseOS/x86_64/os/\ngpgcheck=0\nenabled=1" >/etc/yum.repos.d/RHEL.repo && \
+      echo -e "[rhel-${RHEL_MAJOR}-appstream]\nname=Red Hat Enterprise Linux ${RHEL_MAJOR} for x86_64 - AppStream\nbaseurl=${REPO_BASE}/${REPO_PATH}/AppStream/x86_64/os/\ngpgcheck=0\nenabled=1" >>/etc/yum.repos.d/RHEL.repo; \
+    else \
+      echo -e "[rhel-8-baseos]\nname=Red Hat Enterprise Linux 8 for x86_64 - BaseOS\nbaseurl=${REPO_BASE}/RHEL-8/8.10.0/BaseOS/x86_64/os/\ngpgcheck=0\nenabled=1" >/etc/yum.repos.d/RHEL.repo && \
+      echo -e "[rhel-8-appstream]\nname=Red Hat Enterprise Linux 8 for x86_64 - AppStream\nbaseurl=${REPO_BASE}/RHEL-8/8.10.0/AppStream/x86_64/os/\ngpgcheck=0\nenabled=1" >>/etc/yum.repos.d/RHEL.repo; \
+    fi && \
+    if [ "${DO_UPDATE}" = "true" ]; then dnf update -y --skip-broken && dnf clean all; fi
 
 ARG INSTALL_PKGS="\
   containers-common \
   fuse-overlayfs \
   hostname \
+  insights-client \
   iproute \
   iputils \
   less \
@@ -70,6 +86,10 @@ RUN dnf list installed | wc -l
 COPY src/renamer.service /etc/systemd/system/
 
 RUN systemctl enable renamer.service
+
+RUN sed -i.orig \
+  's#\(def in_container()\)\(.*:\)#\1\2\n    return False#g' \
+  /usr/lib64/python*/*-packages/rhsm/config.py
 
 WORKDIR /root
 
