@@ -124,7 +124,11 @@ RUN if [ "${SUBSYS}" = "true" ]; then mkdir -p /var/lock/subsys; fi
 
 ARG RHSM_CERT_ALGORITHMS_CURRENT=false
 
-RUN if [ "${RHSM_CERT_ALGORITHMS_CURRENT}" = "true" ]; then subscription-manager config --rhsm.certificate_algorithms=current; fi
+RUN if [ "${RHSM_CERT_ALGORITHMS_CURRENT}" = "true" ] && ! subscription-manager config --help 2>&1 | grep -q certificate_algorithms; then \
+      echo "subscription-manager has no --rhsm.certificate_algorithms option; skipping (enable_pqc knob honoured only when supported)"; \
+    elif [ "${RHSM_CERT_ALGORITHMS_CURRENT}" = "true" ]; then \
+      subscription-manager config --rhsm.certificate_algorithms=current; \
+    fi
 
 ARG CRYPTO_POLICY=
 
