@@ -80,7 +80,8 @@ RUN mkdir -p /var/lib/shared/overlay-images \
 ARG ROOT_PASSWORD
 ARG ROOT_PUBLIC_KEY
 
-RUN echo 'PermitRootLogin yes' >/etc/ssh/sshd_config.d/01-local.conf && \
+RUN mkdir -p /etc/ssh/sshd_config.d && \
+  echo 'PermitRootLogin yes' >/etc/ssh/sshd_config.d/01-local.conf && \
   if [[ -n "${ROOT_PUBLIC_KEY}" ]]; then \
     mkdir -p -m 700 /root/.ssh && \
     install -m 600 /dev/null /root/.ssh/authorized_keys && \
